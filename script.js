@@ -326,156 +326,208 @@ function drawHorses(width, height) {
     const laneMix = 0.18 + (horse.lane - 0.10) * 0.64;
     const rx = innerRx + (outerRx - innerRx) * laneMix;
     const ry = innerRy + (outerRy - innerRy) * laneMix;
-    const angle = -Math.PI / 2 + (horse.progress / RACE_DISTANCE) * Math.PI * 2;
+    const angle = -Math.PI / 2 - (horse.progress / RACE_DISTANCE) * Math.PI * 2;
     const x = cx + rx * Math.cos(angle);
     const y = cy + ry * Math.sin(angle);
-    const dx = -rx * Math.sin(angle);
-    const dy = ry * Math.cos(angle);
+    const dx = rx * Math.sin(angle);
+    const dy = -ry * Math.cos(angle);
     const heading = Math.atan2(dy, dx);
-    const scale = 1.24 + width / 1500 * 0.34;
+    const perspective = 0.86 + laneMix * 0.32;
+    const scale = (1.28 + width / 1500 * 0.34) * perspective;
 
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(heading);
     ctx.scale(scale, scale);
 
-    const gallop = Math.sin(performance.now() * 0.016 + horse.phaseOffset);
+    const gallop = Math.sin(performance.now() * 0.018 + horse.phaseOffset);
     const gallopSpeed = 0.55 + horse.speed / 88;
+    const legSwing = gallop * 8.5 * gallopSpeed;
 
     ctx.fillStyle = "rgba(20,43,20,0.22)";
     ctx.beginPath();
-    ctx.ellipse(-2, 12, 28, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(-2, 14, 32, 8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "#1a1a18";
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "#5d3822";
+    // 走行中の対角脚を、上腕・前腕・管骨・蹄まで分けて描く
+    function drawLeg(hipX, hipY, swing, rear) {
+      const kneeX = hipX + swing * 0.82;
+      const kneeY = hipY + 10;
+      const hockX = hipX + swing * 0.24;
+      const hockY = hipY + 20;
+      const hoofX = hipX - swing * 0.35;
+      const hoofY = hipY + 29;
 
-    const legSwing = gallop * 7 * gallopSpeed;
+      ctx.strokeStyle = rear ? "#6f3f25" : "#98684a";
+      ctx.lineWidth = rear ? 6.2 : 5.2;
+      ctx.beginPath();
+      ctx.moveTo(hipX, hipY);
+      ctx.lineTo(kneeX, kneeY);
+      ctx.lineTo(hockX, hockY);
+      ctx.lineTo(hoofX, hoofY);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(kneeX - 1, kneeY);
+      ctx.lineTo(hockX - 1, hockY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#211711";
+      ctx.beginPath();
+      ctx.ellipse(hoofX, hoofY + 1.5, 5.2, 2.5, 0.05, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawLeg(-15, 6, legSwing, true);
+    drawLeg(16, 5, -legSwing * 0.92, false);
+    drawLeg(-5, 7, -legSwing * 0.72, false);
+    drawLeg(8, 7, legSwing * 0.78, true);
+
+    // 腹と臀部を持つ立体的な胴
+    const coat = ctx.createLinearGradient(-24, -18, 24, 12);
+    const lightCoat = horse.color === "#ffffff" ? "#ede7d8" : horse.color;
+    coat.addColorStop(0, lightCoat);
+    coat.addColorStop(0.46, horse.color === "#ffffff" ? "#cbc1ab" : horse.color);
+    coat.addColorStop(0.72, lightCoat);
+    coat.addColorStop(1, horse.color === "#ffffff" ? "#a99f87" : "#7a3a24");
+    ctx.fillStyle = coat;
     ctx.beginPath();
-    ctx.moveTo(-12, 5);
-    ctx.lineTo(-16 - legSwing, 15);
-    ctx.lineTo(-20 - legSwing * 0.45, 22);
-    ctx.moveTo(10, 5);
-    ctx.lineTo(13 + legSwing, 15);
-    ctx.lineTo(18 + legSwing * 0.45, 22);
-    ctx.moveTo(-4, 6);
-    ctx.lineTo(-7 + legSwing * 0.7, 17);
-    ctx.lineTo(-12 + legSwing * 0.25, 22);
-    ctx.moveTo(17, 4);
-    ctx.lineTo(21 - legSwing * 0.7, 15);
-    ctx.lineTo(25 - legSwing * 0.25, 21);
+    ctx.moveTo(-23, -3);
+    ctx.bezierCurveTo(-25, -15, -12, -21, 7, -20);
+    ctx.bezierCurveTo(20, -19, 28, -13, 29, -4);
+    ctx.bezierCurveTo(29, 7, 15, 12, -2, 11);
+    ctx.bezierCurveTo(-17, 10, -25, 5, -23, -3);
+    ctx.fill();
+
+    // 肩・胸・腹の筋肉ハイライト
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.beginPath();
+    ctx.ellipse(8, -10, 14, 5, -0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(80,35,20,0.18)";
+    ctx.beginPath();
+    ctx.ellipse(-7, 5, 15, 4, 0.05, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 首と馬らしい細い頭
+    ctx.fillStyle = coat;
+    ctx.beginPath();
+    ctx.moveTo(20, -13);
+    ctx.bezierCurveTo(26, -16, 31, -22, 37, -25);
+    ctx.bezierCurveTo(43, -27, 45, -18, 41, -13);
+    ctx.bezierCurveTo(38, -8, 32, -5, 27, 1);
+    ctx.bezierCurveTo(24, 3, 20, 2, 18, -3);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = coat;
+    ctx.beginPath();
+    ctx.moveTo(35, -23);
+    ctx.bezierCurveTo(41, -27, 50, -26, 55, -21);
+    ctx.lineTo(60, -15);
+    ctx.bezierCurveTo(63, -11, 58, -7, 51, -7);
+    ctx.bezierCurveTo(43, -8, 38, -13, 35, -18);
+    ctx.closePath();
+    ctx.fill();
+
+    // 鼻面、口、鼻孔
+    ctx.fillStyle = "#3e2a20";
+    ctx.beginPath();
+    ctx.ellipse(59, -10, 4.5, 3, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#322018";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(54, -7);
+    ctx.quadraticCurveTo(58, -5, 61, -7);
     ctx.stroke();
-
-    ctx.fillStyle = "#101010";
-    ctx.beginPath();
-    ctx.ellipse(-20 - legSwing * 0.45, 23, 5, 2, 0.1, 0, Math.PI * 2);
-    ctx.ellipse(18 + legSwing * 0.45, 22, 5, 2, -0.1, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = horse.color === "#ffffff" ? "#e7dfcf" : horse.color;
-    ctx.beginPath();
-    ctx.moveTo(-22, -2);
-    ctx.bezierCurveTo(-20, -18, 10, -20, 24, -8);
-    ctx.bezierCurveTo(31, -2, 20, 11, 0, 12);
-    ctx.bezierCurveTo(-17, 13, -27, 7, -22, -2);
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(255,255,255,0.18)";
-    ctx.beginPath();
-    ctx.moveTo(-12, -14);
-    ctx.quadraticCurveTo(4, -20, 17, -10);
-    ctx.quadraticCurveTo(4, -8, -11, -5);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#17130f";
-    ctx.beginPath();
-    ctx.moveTo(20, -17);
-    ctx.quadraticCurveTo(6, -25, -10, -19);
-    ctx.lineTo(-16, -12);
-    ctx.quadraticCurveTo(3, -15, 20, -6);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = horse.color === "#ffffff" ? "#d8cdb7" : horse.color;
-    ctx.beginPath();
-    ctx.ellipse(26, -7, 11, 8, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#1a1714";
-    ctx.beginPath();
-    ctx.moveTo(25, -14);
-    ctx.lineTo(29, -23);
-    ctx.lineTo(32, -13);
-    ctx.moveTo(32, -13);
-    ctx.lineTo(38, -20);
-    ctx.lineTo(38, -9);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#1d1d1d";
-    ctx.beginPath();
-    ctx.moveTo(-21, -4);
-    ctx.bezierCurveTo(-30, -12, -39, -5, -43, 5);
-    ctx.bezierCurveTo(-34, 2, -29, 12, -20, 7);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = "#2c1d15";
-    ctx.beginPath();
-    ctx.moveTo(21, -10);
-    ctx.lineTo(34, -13);
-    ctx.lineTo(37, -8);
-    ctx.lineTo(23, -5);
-    ctx.closePath();
-    ctx.fill();
 
     ctx.fillStyle = "#111";
     ctx.beginPath();
-    ctx.arc(31, -8, 1.2, 0, Math.PI * 2);
+    ctx.arc(46, -17, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.beginPath();
+    ctx.arc(46.5, -17.5, 0.55, 0, Math.PI * 2);
     ctx.fill();
 
-    const saddle = horse === player ? "#101b32" : "#f0eee5";
-    ctx.fillStyle = saddle;
+    // 耳とたてがみ
+    ctx.fillStyle = horse.color === "#ffffff" ? "#d9cfbb" : horse.color;
     ctx.beginPath();
-    ctx.moveTo(-10, -12);
-    ctx.quadraticCurveTo(-1, -18, 10, -12);
-    ctx.lineTo(8, -3);
-    ctx.quadraticCurveTo(-2, -7, -12, -3);
+    ctx.moveTo(38, -25);
+    ctx.quadraticCurveTo(37, -36, 42, -38);
+    ctx.quadraticCurveTo(45, -29, 43, -24);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(46, -25);
+    ctx.quadraticCurveTo(48, -35, 52, -35);
+    ctx.quadraticCurveTo(53, -27, 49, -23);
+    ctx.fill();
+
+    ctx.strokeStyle = "#15110d";
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(39, -24);
+    ctx.bezierCurveTo(31, -27, 26, -20, 22, -12);
+    ctx.bezierCurveTo(18, -6, 15, -3, 12, 2);
+    ctx.stroke();
+
+    // 流れる尻尾
+    ctx.fillStyle = "#16120f";
+    ctx.beginPath();
+    ctx.moveTo(-20, -8);
+    ctx.bezierCurveTo(-32, -12, -42, -5, -43 - legSwing * 0.25, 7);
+    ctx.bezierCurveTo(-35, 18, -24, 15, -18, 5);
     ctx.closePath();
     ctx.fill();
 
+    // 鞍、ゼッケン、騎手
+    ctx.fillStyle = "#171e26";
+    ctx.beginPath();
+    ctx.moveTo(-10, -13);
+    ctx.quadraticCurveTo(-1, -18, 10, -12);
+    ctx.lineTo(8, -4);
+    ctx.quadraticCurveTo(-1, -7, -10, -4);
+    ctx.fill();
+
     ctx.fillStyle = horse === player ? "#edaa24" : "#e8d35b";
-    ctx.fillRect(-4, -11, 11, 5);
+    ctx.beginPath();
+    ctx.moveTo(-7, -10);
+    ctx.lineTo(7, -10);
+    ctx.lineTo(5, -3);
+    ctx.lineTo(-6, -3);
+    ctx.closePath();
+    ctx.fill();
 
     ctx.strokeStyle = "#202020";
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-1, -11);
-    ctx.lineTo(-7, -25);
+    ctx.lineTo(-7, -29);
     ctx.moveTo(6, -11);
-    ctx.lineTo(12, -24);
+    ctx.lineTo(12, -28);
     ctx.stroke();
 
     ctx.fillStyle = horse === player ? "#f4c94a" : "#f2f0e7";
     ctx.beginPath();
-    ctx.moveTo(-8, -27);
-    ctx.quadraticCurveTo(-1, -34, 8, -27);
-    ctx.lineTo(10, -12);
-    ctx.lineTo(-9, -12);
+    ctx.moveTo(-9, -29);
+    ctx.quadraticCurveTo(-1, -36, 9, -29);
+    ctx.lineTo(11, -13);
+    ctx.lineTo(-10, -13);
     ctx.closePath();
     ctx.fill();
 
     ctx.fillStyle = "#d89b74";
     ctx.beginPath();
-    ctx.arc(0, -33, 5.5, 0, Math.PI * 2);
+    ctx.arc(0, -36, 5.5, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = "#fff";
     ctx.beginPath();
-    ctx.ellipse(0, -33, 7, 3, 0, Math.PI, Math.PI * 2);
+    ctx.ellipse(0, -36, 7, 3, 0, Math.PI, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = "#5c3a25";
