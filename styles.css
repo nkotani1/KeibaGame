@@ -1,0 +1,477 @@
+:root {
+  --navy: #07182f;
+  --blue: #16a8a1;
+  --gold: #edaa24;
+  --cream: #f6f1e6;
+  --track: #39b52f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  color: #fff;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(24, 74, 123, 0.42), transparent 30rem),
+    var(--navy);
+}
+
+button {
+  font: inherit;
+}
+
+.game-shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand,
+.weather,
+.race-name,
+.telemetry-label {
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-weight: 900;
+  letter-spacing: -2px;
+  transform: rotate(-8deg);
+}
+
+.brand strong,
+.brand small,
+.weather strong,
+.weather small {
+  display: block;
+}
+
+.brand strong {
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.brand small {
+  color: #91a1b4;
+  font-size: 9px;
+  letter-spacing: 4px;
+  margin-top: 2px;
+}
+
+.weather {
+  gap: 9px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  padding-left: 22px;
+}
+
+.weather-icon {
+  color: var(--gold);
+  font-size: 26px;
+}
+
+.weather strong {
+  font-size: 14px;
+}
+
+.weather small {
+  color: #91a1b4;
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.race-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b203b;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
+
+.race-header {
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  background: linear-gradient(90deg, #0b2a4b, #091d37);
+}
+
+.race-name {
+  gap: 12px;
+}
+
+.race-name > span {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #091b33;
+  font-weight: 900;
+  box-shadow: 0 0 0 4px rgba(237, 170, 36, 0.12);
+}
+
+.race-name small,
+.race-name strong {
+  display: block;
+}
+
+.race-name small {
+  color: #92a8bc;
+  margin-bottom: 3px;
+  font-size: 11px;
+}
+
+.race-name strong {
+  font-size: 17px;
+}
+
+.distance {
+  text-align: right;
+}
+
+.distance small,
+.distance strong {
+  display: block;
+}
+
+.distance small {
+  color: #92a8bc;
+  font-size: 10px;
+  margin-bottom: 3px;
+}
+
+.distance strong {
+  color: var(--gold);
+  font-size: 22px;
+  font-variant-numeric: tablic-nums;
+}
+
+.race-view {
+  position: relative;
+  height: clamp(430px, 64vh, 680px);
+  background: var(--track);
+  overflow: hidden;
+}
+
+#raceCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.start-panel,
+.result-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(rgba(5, 18, 35, 0.18), rgba(5, 18, 35, 0.72));
+}
+
+.start-panel[hidden],
+.result-panel[hidden] {
+  display: none;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-weight: 800;
+  letter-spacing: 5px;
+  font-size: 11px;
+}
+
+.start-panel h1,
+.result-panel h1 {
+  margin: 0;
+  font-size: clamp(38px, 7vw, 72px);
+  line-height: 1;
+  text-shadow: 0 5px 18px rgba(0, 0, 0, 0.35);
+}
+
+.start-panel > p:not(.eyebrow),
+.result-panel > p:not(.eyebrow) {
+  margin: 16px 0 24px;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.start-panel button,
+.result-panel button {
+  min-width: 220px;
+  height: 54px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #07182f;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(237, 170, 36, 0.28);
+  transition: 0.15s ease;
+}
+
+.start-panel button:hover,
+.result-panel button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.countdown {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(90px, 16vw, 180px);
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.telemetry {
+  height: 88px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 150px;
+  align-items: center;
+  gap: 28px;
+  padding: 0 22px;
+  background: #081a31;
+}
+
+.telemetry-label {
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.telemetry-label strong {
+  color: #fff;
+  font-size: 14px;
+}
+
+.meter {
+  height: 8px;
+  border-radius: 10px;
+  background: #173450;
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #19b5ad, #62ddd1);
+  transition: width 80ms linear;
+}
+
+.meter.stamina span {
+  width: 100%;
+  background: linear-gradient(90deg, var(--gold), #f6d16e);
+}
+
+.rank-box {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  padding-left: 24px;
+}
+
+.rank-box > span {
+  color: #92a8bc;
+  font-size: 12px;
+}
+
+.rank-box strong {
+  color: var(--gold);
+  font-size: 35px;
+  line-height: 1;
+}
+
+.rank-box strong small {
+  color: #92a8bc;
+  font-size: 16px;
+}
+
+.controls {
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.control-set {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.key {
+  min-width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-bottom-width: 4px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #dce8f3;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.key.wide {
+  min-width: 44px;
+}
+
+.control-copy {
+  margin-left: 3px;
+  color: #91a1b4;
+  font-size: 11px;
+}
+
+.whip-button {
+  min-width: 96px;
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(237, 170, 36, 0.65);
+  border-radius: 8px;
+  background: rgba(237, 170, 36, 0.12);
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.whip-button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.whip-button span {
+  font-weight: 900;
+  line-height: 1;
+}
+
+.whip-button small {
+  margin-top: 5px;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 700px) {
+  .game-shell {
+    width: 100%;
+  }
+
+  .topbar {
+    height: 68px;
+    padding: 0 14px;
+  }
+
+  .race-card {
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+
+  .race-header {
+    height: 64px;
+    padding: 0 12px;
+  }
+
+  .race-name > span {
+    width: 38px;
+    height: 38px;
+  }
+
+  .race-name strong {
+    font-size: 13px;
+  }
+
+  .distance strong {
+    font-size: 16px;
+  }
+
+  .race-view {
+    height: calc(100vh - 318px);
+    min-height: 350px;
+  }
+
+  .telemetry {
+    height: 74px;
+    grid-template-columns: 1fr 1fr 62px;
+    gap: 12px;
+    padding: 0 12px;
+  }
+
+  .rank-box {
+    height: 48px;
+    padding-left: 10px;
+  }
+
+  .rank-box strong {
+    font-size: 27px;
+  }
+
+  .controls {
+    height: 112px;
+    gap: 8px;
+  }
+
+  .control-copy {
+    display: none;
+  }
+
+  .key {
+    min-width: 34px;
+  }
+
+  .whip-button {
+    min-width: 74px;
+  }
+
+  .brand strong {
+    font-size: 16px;
+  }
+
+  .weather {
+    padding-left: 12px;
+  }
+}
